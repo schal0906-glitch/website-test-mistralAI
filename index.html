@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ Mistral Playground ✦</title>
+<style>
+  :root {
+    --accent: #8b5cf6;
+    --accent2: #ec4899;
+    --bg: #0b0b14;
+    --text: #e8e8f0;
+    --muted: #9a9ab0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+  #constellation {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .content { position: relative; z-index: 1; }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 6vw;
+    backdrop-filter: blur(12px);
+    background: rgba(11, 11, 20, 0.55);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  nav .logo {
+    font-size: 1.3rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 1.6rem; font-size: 0.95rem; transition: color 0.2s; }
+  nav a:hover { color: var(--text); }
+
+  header {
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 6vw;
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.4rem 1.1rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
+    50% { box-shadow: 0 0 24px 4px rgba(139, 92, 246, 0.25); }
+  }
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(120deg, var(--accent), var(--accent2), #38bdf8, var(--accent));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientShift 8s ease infinite;
+    max-width: 15ch;
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  header p {
+    margin-top: 1.6rem;
+    color: var(--muted);
+    font-size: 1.15rem;
+    max-width: 52ch;
+    line-height: 1.7;
+  }
+  .cta-row { margin-top: 2.6rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 12px;
+    padding: 0.9rem 1.8rem;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  button:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: white;
+    box-shadow: 0 8px 30px rgba(139, 92, 246, 0.35);
+  }
+  .btn-primary:hover { box-shadow: 0 8px 40px rgba(236, 72, 153, 0.45); transform: translateY(-2px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  section { padding: 5rem 6vw; max-width: 1200px; margin: 0 auto; }
+  h2 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    margin-bottom: 0.8rem;
+  }
+  .section-sub { color: var(--muted); margin-bottom: 2.6rem; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.4rem;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 18px;
+    padding: 1.8rem;
+    backdrop-filter: blur(8px);
+    transition: transform 0.25s, border-color 0.25s;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+  }
+  .card .icon { font-size: 2rem; margin-bottom: 1rem; }
+  .card h3 { margin-bottom: 0.6rem; font-size: 1.15rem; }
+  .card p { color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.4rem;
+    text-align: center;
+  }
+  .stat .num {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .stat .label { color: var(--muted); margin-top: 0.4rem; }
+
+  #playground {
+    text-align: center;
+  }
+  #playground p { color: var(--muted); margin-bottom: 1.8rem; }
+  #burst-btn { font-size: 1.1rem; padding: 1.1rem 2.4rem; }
+
+  footer {
+    text-align: center;
+    padding: 3rem 6vw;
+    color: var(--muted);
+    font-size: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  footer .heart { color: var(--accent2); }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s, transform 0.7s; }
+  .reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<canvas id="constellation"></canvas>
+
+<div class="content">
+  <nav>
+    <span class="logo">✦ Mistral Playground</span>
+    <div>
+      <a href="#features">Features</a>
+      <a href="#stats">Zahlen</a>
+      <a href="#playground">Playground</a>
+    </div>
+  </nav>
+
+  <header>
+    <span class="badge">Generative Web-Experience</span>
+    <h1>Code wird zur Kunst.</h1>
+    <p>
+      Diese Seite ist komplett handcodiert: interaktiver Particle-Hintergrund,
+      animierte Verläufe, Glasmorphismus und Scroll-Animationen – ohne eine einzige
+      externe Bibliothek. Klicke einfach irgendwo für einen Particle-Burst!
+    </p>
+    <div class="cta-row">
+      <button class="btn-primary" onclick="document.getElementById('playground').scrollIntoView()">Zum Playground</button>
+      <button class="btn-ghost" id="surprise-btn">🎲 Überraschung</button>
+    </div>
+  </header>
+
+  <section id="features">
+    <h2 class="reveal">Was drin ist</h2>
+    <p class="section-sub reveal">Alles in einer einzigen HTML-Datei.</p>
+    <div class="cards">
+      <div class="card reveal">
+        <div class="icon">🕸️</div>
+        <h3>Constellation Engine</h3>
+        <p>100 Partikel, die per Mausposition verbunden werden – gerechnet mit Canvas API in Echtzeit, 60 FPS.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon">💥</div>
+        <h3>Particle Bursts</h3>
+        <p>Jeder Klick irgendwo auf der Seite erzeugt eine Explosion aus leuchtenden Partikeln. Probier's aus!</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon">🎨</div>
+        <h3>Dynamische Farben</h3>
+        <p>Der Akzent-Farbmodus lässt sich per Knopfdruck zufällig neu mischen – die ganze Seite passt sich an.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon">📜</div>
+        <h3>Scroll Revelations</h3>
+        <p>Elemente blenden beim Scrollen sanft ein, dank Intersection Observer – ganz ohne Framework.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats">
+    <h2 class="reveal">In Zahlen</h2>
+    <p class="section-sub reveal">klein, aber fein.</p>
+    <div class="stats">
+      <div class="stat reveal"><div class="num" data-target="1">0</div><div class="label">HTML-Datei</div></div>
+      <div class="stat reveal"><div class="num" data-target="0">0</div><div class="label">Abhängigkeiten</div></div>
+      <div class="stat reveal"><div class="num" data-target="100">0</div><div class="label">Partikel</div></div>
+      <div class="stat reveal"><div class="num" data-target="60">0</div><div class="label">FPS</div></div>
+    </div>
+  </section>
+
+  <section id="playground">
+    <h2 class="reveal">Der Playground</h2>
+    <p class="reveal">Der rote Knopf ist nicht der einzige Weg zum Spaß. Der große Knopf auch nicht.<br>Klicke einfach irgendwo auf die Seite …</p>
+    <button class="btn-primary" id="burst-btn">💥 Burst auslösen</button>
+  </section>
+
+  <footer>
+    Gebaut mit <span class="heart">♥</span> und Canvas API · Mistral Playground · <span id="year"></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Constellation background ----------
+  const canvas = document.getElementById('constellation');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let bursts = [];
+  const mouse = { x: null, y: null };
+  const LINK_DIST = 130;
+  const MOUSE_DIST = 180;
+
+  function accentColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  }
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const count = Math.min(100, Math.floor(canvas.width * canvas.height / 16000));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      r: Math.random() * 1.8 + 0.6
+    }));
+  }
+
+  function spawnBurst(x, y, n = 26) {
+    for (let i = 0; i < n; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 5 + 1.5;
+      bursts.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        r: Math.random() * 2.5 + 1
+      });
+    }
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const color = accentColor();
+
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.7;
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < LINK_DIST) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = (1 - d / LINK_DIST) * 0.25;
+          ctx.stroke();
+        }
+      }
+      const p = particles[i];
+      if (mouse.x !== null) {
+        const d = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+        if (d < MOUSE_DIST) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = (1 - d / MOUSE_DIST) * 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.x += b.vx; b.y += b.vy;
+      b.vx *= 0.96; b.vy *= 0.96;
+      b.life -= 0.015;
+      if (b.life <= 0) { bursts.splice(i, 1); continue; }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = b.life;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+  window.addEventListener('click', e => spawnBurst(e.clientX, e.clientY));
+
+  resize();
+  tick();
+
+  // ---------- Scroll reveal ----------
+  const io = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    }
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ---------- Animated counters ----------
+  const counterIo = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const el = entry.target;
+      const target = parseInt(el.dataset.target, 10);
+      const duration = 1200;
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min((now - start) / duration, 1);
+        el.textContent = Math.floor(t * target);
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      counterIo.unobserve(el);
+    }
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.num').forEach(el => counterIo.observe(el));
+
+  // ---------- Surprise button: random accent ----------
+  const root = document.documentElement;
+  document.getElementById('surprise-btn').addEventListener('click', () => {
+    const hue = Math.floor(Math.random() * 360);
+    const hue2 = (hue + 60 + Math.floor(Math.random() * 120)) % 360;
+    root.style.setProperty('--accent', `hsl(${hue}, 85%, 65%)`);
+    root.style.setProperty('--accent2', `hsl(${hue2}, 85%, 60%)`);
+    spawnBurst(window.innerWidth / 2, window.innerHeight / 3, 60);
+  });
+
+  document.getElementById('burst-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    const rect = e.currentTarget.getBoundingClientRect();
+    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 50);
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
